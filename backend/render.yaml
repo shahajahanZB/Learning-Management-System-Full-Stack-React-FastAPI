@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: smart-college-erp-api
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: college-erp-db
+          property: connectionString
+      - key: GROK_API_KEY
+        value: your-grok-api-key
+      - key: SECRET_KEY
+        generateValue: true
+
+databases:
+  - name: college-erp-db
+    databaseName: college_erp
+    user: admin
