@@ -83,10 +83,10 @@ async def create_student(student: StudentCreate, db: Session = Depends(get_db)):
     db.add(db_student)
     db.commit()
     db.refresh(db_student)
-    
+
     # AI Insight Generation
     insight = ai_service.generate_student_insight(student.dict())
-    
+
     return {
         "student": {
             "id": db_student.id,
@@ -109,10 +109,10 @@ async def get_student(student_id: int, db: Session = Depends(get_db)):
     student = db.query(Student).filter(Student.id == student_id).first()
     if not student:
         raise HTTPException(status_code=404, detail="Student not found")
-    
+
     # Generate AI recommendations
     recommendations = ai_service.get_student_recommendations(student_id, db)
-    
+
     return {
         "student": {
             "id": student.id,
@@ -125,16 +125,106 @@ async def get_student(student_id: int, db: Session = Depends(get_db)):
         "recommendations": recommendations
     }
 
+# Additional Student Dashboard Endpoints
+@app.get("/students/{student_id}/profile")
+async def get_student_profile(student_id: int, db: Session = Depends(get_db)):
+    student = db.query(Student).filter(Student.id == student_id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+
+    profile = {
+        "id": student.id,
+        "name": student.name,
+        "email": student.email,
+        "phone": student.phone,
+        "course": student.course,
+        "semester": student.semester,
+        "year": f"{(student.semester + 1) // 2}rd Year",
+        "rollNumber": f"CS2021{student.id:03d}",
+        "batch": "2021-2025",
+        "address": "123 Main St, City, State 12345",
+        "guardianName": "Guardian Name",
+        "guardianPhone": "+1 (555) 987-6543",
+        "dateOfBirth": "2002-05-15",
+        "bloodGroup": "O+",
+        "profilePicture": f"/api/placeholder/150/150"
+    }
+    return profile
+
+@app.get("/students/{student_id}/attendance")
+async def get_student_attendance(student_id: int, db: Session = Depends(get_db)):
+    student = db.query(Student).filter(Student.id == student_id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+
+    attendance = [
+        {"subject": "Data Structures", "attended": 42, "total": 50, "percentage": 84},
+        {"subject": "Database Management", "attended": 38, "total": 45, "percentage": 84.4},
+        {"subject": "Computer Networks", "attended": 40, "total": 48, "percentage": 83.3},
+        {"subject": "Software Engineering", "attended": 35, "total": 42, "percentage": 83.3},
+        {"subject": "Operating Systems", "attended": 44, "total": 50, "percentage": 88},
+        {"subject": "Web Development", "attended": 32, "total": 40, "percentage": 80}
+    ]
+    return attendance
+
+@app.get("/students/{student_id}/timetable")
+async def get_student_timetable(student_id: int, db: Session = Depends(get_db)):
+    student = db.query(Student).filter(Student.id == student_id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+
+    timetable = [
+        {"day": "Monday", "time": "9:00-10:00", "subject": "Data Structures", "room": "CS-101", "faculty": "Dr. Smith"},
+        {"day": "Monday", "time": "10:00-11:00", "subject": "Database Management", "room": "CS-102", "faculty": "Prof. Johnson"},
+        {"day": "Monday", "time": "11:15-12:15", "subject": "Computer Networks", "room": "CS-103", "faculty": "Dr. Brown"},
+        {"day": "Tuesday", "time": "9:00-10:00", "subject": "Software Engineering", "room": "CS-104", "faculty": "Prof. Davis"},
+        {"day": "Tuesday", "time": "10:00-11:00", "subject": "Operating Systems", "room": "CS-105", "faculty": "Dr. Wilson"},
+        {"day": "Tuesday", "time": "11:15-12:15", "subject": "Web Development Lab", "room": "CS-Lab1", "faculty": "Prof. Taylor"}
+    ]
+    return timetable
+
+@app.get("/students/{student_id}/exams")
+async def get_student_exams(student_id: int, db: Session = Depends(get_db)):
+    student = db.query(Student).filter(Student.id == student_id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+
+    exams = [
+        {"subject": "Data Structures", "date": "2024-12-20", "time": "10:00 AM", "room": "Hall A", "type": "Mid-term", "status": "Upcoming"},
+        {"subject": "Database Management", "date": "2024-12-22", "time": "2:00 PM", "room": "Hall B", "type": "Mid-term", "status": "Upcoming"},
+        {"subject": "Computer Networks", "date": "2024-12-24", "time": "10:00 AM", "room": "Hall C", "type": "Mid-term", "status": "Upcoming"},
+        {"subject": "Software Engineering", "date": "2024-11-15", "time": "10:00 AM", "room": "Hall A", "type": "Assignment", "status": "Completed"},
+        {"subject": "Operating Systems", "date": "2024-11-18", "time": "2:00 PM", "room": "Hall B", "type": "Quiz", "status": "Completed"}
+    ]
+    return exams
+
+@app.get("/students/{student_id}/results")
+async def get_student_results(student_id: int, db: Session = Depends(get_db)):
+    student = db.query(Student).filter(Student.id == student_id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+
+    results = [
+        {"semester": 5, "subject": "Algorithm Analysis", "credits": 4, "grade": "A", "points": 9.0},
+        {"semester": 5, "subject": "Computer Graphics", "credits": 3, "grade": "A-", "points": 8.5},
+        {"semester": 5, "subject": "Machine Learning", "credits": 4, "grade": "B+", "points": 8.0},
+        {"semester": 5, "subject": "Software Testing", "credits": 3, "grade": "A", "points": 9.0},
+        {"semester": 4, "subject": "Data Structures", "credits": 4, "grade": "A+", "points": 10.0},
+        {"semester": 4, "subject": "Database Systems", "credits": 4, "grade": "A", "points": 9.0},
+        {"semester": 4, "subject": "Computer Networks", "credits": 3, "grade": "B+", "points": 8.0}
+    ]
+    return results
+
 # Admission Management with AI
 @app.post("/admissions/")
 async def create_admission(admission: AdmissionCreate, db: Session = Depends(get_db)):
     # AI-powered admission scoring
     score = ai_service.evaluate_admission(admission.student_id, db)
-    
+
     db_admission = Admission(**admission.dict(), ai_score=score)
     db.add(db_admission)
     db.commit()
-    
+
     return {
         "admission": {
             "id": db_admission.id,
@@ -171,10 +261,10 @@ async def create_fee(fee: FeeCreate, db: Session = Depends(get_db)):
     db_fee = Fee(**fee.dict())
     db.add(db_fee)
     db.commit()
-    
+
     # Predict payment behavior
     prediction = ai_service.predict_payment_behavior(fee.student_id, fee.amount)
-    
+
     return {
         "fee": {
             "id": db_fee.id,
@@ -217,10 +307,10 @@ async def allocate_hostel_room(allocation: HostelAllocationCreate, db: Session =
         allocation.preferences, 
         db
     )
-    
+
     if not optimal_room:
         raise HTTPException(status_code=400, detail="No suitable room available")
-    
+
     return {"allocation": optimal_room}
 
 @app.get("/hostel/rooms")
@@ -249,7 +339,7 @@ async def hostel_analytics(db: Session = Depends(get_db)):
 async def schedule_exam(exam_data: dict, db: Session = Depends(get_db)):
     # AI-powered exam scheduling
     optimal_schedule = ai_service.optimize_exam_schedule(exam_data, db)
-    
+
     for exam in optimal_schedule:
         db_exam = Examination(
             subject=exam.get("subject"),
@@ -258,7 +348,7 @@ async def schedule_exam(exam_data: dict, db: Session = Depends(get_db)):
             duration=exam.get("duration")
         )
         db.add(db_exam)
-    
+
     db.commit()
     return optimal_schedule
 
@@ -298,6 +388,31 @@ async def get_predictions(db: Session = Depends(get_db)):
 async def ai_chat(chat_request: ChatRequest, user: dict = Depends(get_current_user)):
     response = ai_service.chat_assistant(chat_request.query, user)
     return {"response": response}
+
+# AI Chat Assistant - Streaming
+@app.post("/ai/chat/stream")
+async def ai_chat_stream(chat_request: ChatRequest, user: dict = Depends(get_current_user)):
+    """Streaming chat endpoint that sends text chunks as they are generated"""
+    from fastapi.responses import StreamingResponse
+    import json
+
+    async def generate():
+        try:
+            for chunk in ai_service.chat_assistant_stream(chat_request.query, user):
+                yield f"data: {json.dumps({'chunk': chunk})}\n\n"
+            yield "data: [DONE]\n\n"
+        except Exception as e:
+            error_msg = f"Error during streaming: {str(e)}"
+            yield f"data: {json.dumps({'error': error_msg})}\n\n"
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+        }
+    )
 
 # Document Processing with AI
 @app.post("/documents/process")

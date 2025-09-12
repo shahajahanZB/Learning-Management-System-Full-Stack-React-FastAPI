@@ -7,3 +7,5 @@ python-multipart==0.0.6
 httpx==0.25.2
 python-dotenv==1.0.0
 alembic==1.12.1
+openai
+pydantic==2.7.2

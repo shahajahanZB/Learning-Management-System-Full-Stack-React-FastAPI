@@ -21,7 +21,7 @@ class GroqAIService:
         if system_message:
             messages.append({"role": "system", "content": system_message})
         else:
-            messages.append({"role": "system", "content": "You are an AI assistant for college ERP system."})
+            messages.append({"role": "system", "content": "You are an AI assistant for college ERP system. you have to answer in concise manner(very short)."})
         messages.append({"role": "user", "content": prompt})
         try:
             response = self.client.chat.completions.create(
@@ -33,6 +33,27 @@ class GroqAIService:
         except Exception as e:
             print(f"Exception during Groq API call: {e}")
             return f"AI service error: {str(e)}"
+
+    def _make_streaming_request(self, prompt: str, system_message: str = None):
+        """Make streaming request to Groq API"""
+        messages = []
+        if system_message:
+            messages.append({"role": "system", "content": system_message})
+        else:
+            messages.append({"role": "system", "content": "You are an AI assistant for college ERP system. you have to answer in concise manner(very short)."})
+        messages.append({"role": "user", "content": prompt})
+        try:
+            response = self.client.chat.completions.create(
+                model=self.model,
+                messages=messages,
+                stream=True
+            )
+            for chunk in response:
+                if chunk.choices[0].delta.content:
+                    yield chunk.choices[0].delta.content
+        except Exception as e:
+            print(f"Exception during Groq API call: {e}")
+            yield f"AI service error: {str(e)}"
     
     def generate_student_insight(self, student_data: dict) -> dict:
         prompt = f"Analyze this student profile and provide insights: {json.dumps(student_data)}"
@@ -163,6 +184,11 @@ class GroqAIService:
         system_message = f"You are a helpful college ERP assistant. User role: {user.get('role', 'student')}"
         response = self._make_request(query, system_message)
         return response
+
+    def chat_assistant_stream(self, query: str, user: dict):
+        """Streaming version of chat assistant"""
+        system_message = f"You are a helpful college ERP assistant. User role: {user.get('role', 'student')}"
+        return self._make_streaming_request(query, system_message)
     
     def process_document(self, file_data: str, doc_type: str) -> dict:
         prompt = f"Process {doc_type} document and extract relevant information for ERP system."

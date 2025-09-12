@@ -8,6 +8,7 @@ env/
 venv/
 .venv/
 .env
+college_erp_env/
 
 # Node / React
 node_modules/
